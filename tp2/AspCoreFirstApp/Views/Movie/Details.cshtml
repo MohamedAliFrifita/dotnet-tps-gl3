@@ -1,16 +1,4 @@
 @model Movie
-
-<style>
-  .details { display: flex; gap: 24px; width: 60%; margin: 20px auto; align-items: flex-start; }
-  .details img { width: 220px; height: 300px; object-fit: cover; border: 1px solid #ddd; }
-  .info { border: 1px solid #ddd; padding: 12px 20px; border-radius: 4px; }
-  .info p { margin: 6px 0; }
-</style>
-
-<h2 style="text-align:center">Détails du Film</h2>
-<div class="details">
-  <div class="info">
-    <p><strong>ID :</strong> @Model.Id</p>
-    <p><strong>Nom :</strong> @Model.Name</p>
-  </div>
-</div>
+<h2>@Model.Name</h2>
+<p><strong>Genre :</strong> @Model.Genre?.Name</p>
+<a asp-action="Index">Retour</a>

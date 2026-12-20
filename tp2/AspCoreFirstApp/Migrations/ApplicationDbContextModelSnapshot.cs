@@ -63,13 +63,108 @@ namespace AspCoreFirstApp.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("GenreId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("GenreId");
+
                     b.ToTable("Movies");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            GenreId = 1,
+                            Name = "Inception"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            GenreId = 1,
+                            Name = "The Matrix"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            GenreId = 2,
+                            Name = "Interstellar"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            GenreId = 1,
+                            Name = "Blade Runner 2049"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            GenreId = 1,
+                            Name = "Gladiator"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            GenreId = 2,
+                            Name = "The Pursuit of Happyness"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            GenreId = 2,
+                            Name = "Forrest Gump"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            GenreId = 3,
+                            Name = "Intouchables"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            GenreId = 3,
+                            Name = "Superbad"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            GenreId = 3,
+                            Name = "The Grand Budapest Hotel"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            GenreId = 1,
+                            Name = "Mad Max: Fury Road"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            GenreId = 2,
+                            Name = "Parasite"
+                        });
+                });
+
+            modelBuilder.Entity("AspCoreFirstApp.Models.Movie", b =>
+                {
+                    b.HasOne("AspCoreFirstApp.Models.Genre", "Genre")
+                        .WithMany("Movies")
+                        .HasForeignKey("GenreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Genre");
+                });
+
+            modelBuilder.Entity("AspCoreFirstApp.Models.Genre", b =>
+                {
+                    b.Navigation("Movies");
                 });
 #pragma warning restore 612, 618
         }
