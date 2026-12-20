@@ -8,10 +8,10 @@ public class MovieController : Controller
 {
     private static readonly List<Movie> _movies = new()
     {
-        new Movie { Id = 1, Name = "Inception",        ImageUrl = "/images/inception.jpg" },
-        new Movie { Id = 2, Name = "The Matrix",       ImageUrl = "/images/matrix.jpg" },
-        new Movie { Id = 3, Name = "Interstellar",     ImageUrl = "/images/interstellar.jpg" },
-        new Movie { Id = 4, Name = "Blade Runner 2049",ImageUrl = "/images/bladerunner.jpg" },
+        new Movie { Id = 1, Name = "Inception" },
+        new Movie { Id = 2, Name = "The Matrix" },
+        new Movie { Id = 3, Name = "Interstellar" },
+        new Movie { Id = 4, Name = "Blade Runner 2049" },
     };
 
     private static readonly List<Customer> _customers = new()
