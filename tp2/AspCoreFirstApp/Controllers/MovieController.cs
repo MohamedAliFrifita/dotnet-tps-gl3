@@ -12,8 +12,35 @@ public class MovieController : Controller
     public MovieController(ApplicationDbContext db) => _db = db;
 
     // READ (version simple, remplacée en Q3)
-    public async Task<IActionResult> Index()
-        => View(await _db.Movies.AsNoTracking().Include(m => m.Genre).ToListAsync());
+    public async Task<IActionResult> Index(string? sortOrder, int page = 1, int pageSize = 5)
+    {
+        pageSize = Math.Clamp(pageSize, 1, 50);
+
+        var query = _db.Movies.AsNoTracking().Include(m => m.Genre).AsQueryable();
+
+        query = sortOrder switch
+        {
+            "name_desc"  => query.OrderByDescending(m => m.Name),
+            "genre_asc"  => query.OrderBy(m => m.Genre!.Name).ThenBy(m => m.Name),
+            "genre_desc" => query.OrderByDescending(m => m.Genre!.Name).ThenBy(m => m.Name),
+            _            => query.OrderBy(m => m.Name)
+        };
+
+        var total = await query.CountAsync();
+        var totalPages = Math.Max(1, (int)Math.Ceiling(total / (double)pageSize));
+        page = Math.Clamp(page, 1, totalPages);
+
+        var movies = await query.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
+
+        ViewData["CurrentSort"] = sortOrder;
+        ViewData["NameSort"]  = sortOrder == "name_desc" ? "name_asc" : "name_desc";
+        ViewData["GenreSort"] = sortOrder == "genre_asc" ? "genre_desc" : "genre_asc";
+        ViewData["Page"] = page;
+        ViewData["TotalPages"] = totalPages;
+        ViewData["PageSize"] = pageSize;
+
+        return View(movies);
+    }
 
     public async Task<IActionResult> Details(int id)
     {

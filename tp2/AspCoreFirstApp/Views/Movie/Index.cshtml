@@ -1,8 +1,23 @@
 @model IEnumerable<Movie>
+@{
+    var sort = ViewData["CurrentSort"] as string;
+    var currentPage = (int)ViewData["Page"]!;
+    var totalPages = (int)ViewData["TotalPages"]!;
+    var size = (int)ViewData["PageSize"]!;
+}
+
 <h2>Films</h2>
 <a asp-action="Create" class="btn btn-primary mb-3">Nouveau film</a>
+
 <table class="table">
-  <thead><tr><th>Id</th><th>Nom</th><th>Genre</th><th></th></tr></thead>
+  <thead>
+    <tr>
+      <th>Id</th>
+      <th><a asp-action="Index" asp-route-sortOrder="@ViewData["NameSort"]" asp-route-pageSize="@size">Nom</a></th>
+      <th><a asp-action="Index" asp-route-sortOrder="@ViewData["GenreSort"]" asp-route-pageSize="@size">Genre</a></th>
+      <th></th>
+    </tr>
+  </thead>
   <tbody>
   @foreach (var m in Model)
   {
@@ -18,3 +33,11 @@
   }
   </tbody>
 </table>
+
+<nav>
+  <a class="btn btn-outline-secondary @(currentPage <= 1 ? "disabled" : "")"
+     asp-action="Index" asp-route-page="@(currentPage - 1)" asp-route-sortOrder="@sort" asp-route-pageSize="@size">Précédent</a>
+  <span class="mx-2">Page @currentPage / @totalPages</span>
+  <a class="btn btn-outline-secondary @(currentPage >= totalPages ? "disabled" : "")"
+     asp-action="Index" asp-route-page="@(currentPage + 1)" asp-route-sortOrder="@sort" asp-route-pageSize="@size">Suivant</a>
+</nav>
