@@ -1,4 +1,4 @@
-@model AspCoreFirstApp.Models.MovieCustomerViewModel
+@model Movie
 
 <style>
   .details { display: flex; gap: 24px; width: 60%; margin: 20px auto; align-items: flex-start; }
@@ -10,12 +10,7 @@
 <h2 style="text-align:center">Détails du Film</h2>
 <div class="details">
   <div class="info">
-    <p><strong>ID :</strong> @Model.Movie.Id</p>
-    <p><strong>Nom :</strong> @Model.Movie.Name</p>
+    <p><strong>ID :</strong> @Model.Id</p>
+    <p><strong>Nom :</strong> @Model.Name</p>
   </div>
 </div>
-
-<h4 style="text-align:center">Clients</h4>
-<ul style="width:60%; margin:auto">
-  @foreach (var c in Model.Customers) { <li>@c.Name</li> }
-</ul>
