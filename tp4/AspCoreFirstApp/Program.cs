@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using AspCoreFirstApp.Data;
 using AspCoreFirstApp.Models;
 using AspCoreFirstApp.Services;
+using AspCoreFirstApp.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,6 +20,13 @@ builder.Services.Configure<MongoDbSettings>(builder.Configuration.GetSection("Mo
 builder.Services.AddSingleton<ReviewService>();
 
 builder.Services.AddScoped<RentalService>();
+
+builder.Services.AddRepository<Genre, ApplicationDbContext>();
+builder.Services.AddRepository<Customer, RentalDbContext>();
+builder.Services.AddRepository<MembershipType, RentalDbContext>();
+builder.Services.AddRepository<Rental, RentalDbContext>();
+
+builder.Services.AddScoped(typeof(IUnitOfWork<>), typeof(UnitOfWork<>));
 
 var app = builder.Build();
 
