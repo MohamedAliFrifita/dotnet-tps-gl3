@@ -1,0 +1,12 @@
+@model IEnumerable<CustomerListItemViewModel>
+<h2>Clients</h2>
+<a asp-action="Create" class="btn btn-primary mb-3">Nouveau client</a>
+<table class="table">
+  <thead><tr><th>Nom</th><th>Email</th><th>Abonnement</th><th>Remise</th></tr></thead>
+  <tbody>
+  @foreach (var c in Model)
+  {
+    <tr><td>@c.Name</td><td>@c.Email</td><td>@c.MembershipName</td><td>@c.DiscountPercent %</td></tr>
+  }
+  </tbody>
+</table>
