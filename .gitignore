@@ -1,4 +1,26 @@
+# .NET
 bin/
 obj/
 .vs/
 *.user
+*.suo
+[Dd]ebug/
+[Rr]elease/
+TestResults/
+*.log
+
+# Secrets et configuration locale
+secrets.json
+appsettings.*.local.json
+.env
+*.pfx
+
+# Éditeurs / OS
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Bases locales
+*.mdf
+*.ldf
