@@ -10,13 +10,13 @@ namespace AspCoreFirstApp.Controllers;
 public class MovieController : Controller
 {
     private readonly ApplicationDbContext _db;
+    private readonly RentalDbContext _rentalDb;
     private readonly ReviewService _reviews;
+    private readonly RentalService _rentalService;
 
-    public MovieController(ApplicationDbContext db, ReviewService reviews)
-    {
-        _db = db;
-        _reviews = reviews;
-    }
+    public MovieController(ApplicationDbContext db, RentalDbContext rentalDb,
+                        ReviewService reviews, RentalService rentalService)
+        => (_db, _rentalDb, _reviews, _rentalService) = (db, rentalDb, reviews, rentalService);
 
     // READ (version simple, remplacée en Q3)
     public async Task<IActionResult> Index(string? sortOrder, int page = 1, int pageSize = 5)
@@ -54,8 +54,17 @@ public class MovieController : Controller
         var movie = await _db.Movies.AsNoTracking().Include(m => m.Genre)
                                     .FirstOrDefaultAsync(m => m.Id == id);
         if (movie == null) return NotFound();
-        ViewBag.Reviews = await _reviews.GetByMovieAsync(id);
-        return View(movie);
+
+        var vm = new MovieDetailsViewModel
+        {
+            Movie = movie,
+            Customers = await _rentalDb.Customers.AsNoTracking().OrderBy(c => c.Name)
+                .Select(c => new SelectListItem { Text = c.Name, Value = c.Id.ToString() })
+                .ToListAsync(),
+            Reviews = await _reviews.GetByMovieAsync(id),
+            AverageRating = await _reviews.GetAverageRatingAsync(id)
+        };
+        return View(vm);
     }
 
     // CREATE
@@ -69,7 +78,12 @@ public class MovieController : Controller
     public async Task<IActionResult> Create([Bind("Name,GenreId")] Movie movie)
     {
         ModelState.Remove(nameof(Movie.Genre));
+        if (!await _db.Genres.AnyAsync(g => g.Id == movie.GenreId))
+            ModelState.AddModelError(nameof(Movie.GenreId), "Genre invalide.");
+
         if (!ModelState.IsValid) { PopulateGenres(movie.GenreId); return View(movie); }
+
+        movie.IsAvailable = true;   // jamais saisi par l'utilisateur
         _db.Movies.Add(movie);
         await _db.SaveChangesAsync();
         return RedirectToAction(nameof(Index));
@@ -124,19 +138,26 @@ public class MovieController : Controller
         
     
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> AddReview(int movieId, int rating, string? comment, string? tags)
+    public async Task<IActionResult> AddReview(int id, int rating, string? comment, string? tags)
     {
-        if (!await _db.Movies.AnyAsync(m => m.Id == movieId)) return NotFound();
+        if (!await _db.Movies.AnyAsync(m => m.Id == id)) return NotFound();
 
         await _reviews.CreateAsync(new Review
         {
-            MovieId = movieId,
+            MovieId = id,
             Rating = Math.Clamp(rating, 1, 5),
             Comment = comment,
-            Tags = (tags ?? "")
-                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                .ToList()
+            Tags = (tags ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList()
         });
-        return RedirectToAction(nameof(Details), new { id = movieId });
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Rent(int id, int customerId)
+    {
+        var result = await _rentalService.RentAsync(id, customerId);
+        if (result.Success) TempData["Success"] = "Location enregistrée.";
+        else TempData["Error"] = result.Error;
+        return RedirectToAction(nameof(Details), new { id });
     }
 }

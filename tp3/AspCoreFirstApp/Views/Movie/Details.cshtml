@@ -1,19 +1,32 @@
-@model Movie
-<h2>@Model.Name</h2>
-<p><strong>Genre :</strong> @Model.Genre?.Name</p>
+@model MovieDetailsViewModel
 
-<h4>Avis</h4>
-@foreach (var r in (List<Review>)ViewBag.Reviews)
+<h2>@Model.Movie.Name</h2>
+<p><strong>Genre :</strong> @Model.Movie.Genre?.Name</p>
+<p><strong>Disponibilité :</strong> @(Model.Movie.IsAvailable ? "Disponible" : "Loué")</p>
+
+@if (TempData["Success"] != null) { <div class="alert alert-success">@TempData["Success"]</div> }
+@if (TempData["Error"] != null)   { <div class="alert alert-danger">@TempData["Error"]</div> }
+
+@if (Model.Movie.IsAvailable)
 {
-    <div class="border p-2 mb-2">
-      <strong>@r.Rating/5</strong> @r.Comment
-      @foreach (var t in r.Tags) { <span class="badge bg-secondary">@t</span> }
-    </div>
+  <form asp-action="Rent" asp-route-id="@Model.Movie.Id" method="post" class="mb-4">
+    <select name="customerId" class="form-select mb-2" asp-items="Model.Customers"></select>
+    <button class="btn btn-success">Louer</button>
+  </form>
 }
 
-<form asp-action="AddReview" method="post">
-  <input type="hidden" name="movieId" value="@Model.Id" />
-  <input name="rating" type="number" min="1" max="5" class="form-control mb-2" placeholder="Note (1-5)" />
+<h4>Avis (@Model.Reviews.Count) — moyenne : @Model.AverageRating.ToString("0.0") / 5</h4>
+@foreach (var r in Model.Reviews)
+{
+  <div class="border p-2 mb-2">
+    <strong>@r.Rating/5</strong> @r.Comment
+    @foreach (var t in r.Tags) { <span class="badge bg-secondary">@t</span> }
+  </div>
+}
+
+<h5 class="mt-4">Donner un avis</h5>
+<form asp-action="AddReview" asp-route-id="@Model.Movie.Id" method="post">
+  <input name="rating" type="number" min="1" max="5" class="form-control mb-2" placeholder="Note (1-5)" required />
   <input name="comment" class="form-control mb-2" placeholder="Commentaire" />
   <input name="tags" class="form-control mb-2" placeholder="tags séparés par des virgules" />
   <button class="btn btn-primary">Envoyer l'avis</button>

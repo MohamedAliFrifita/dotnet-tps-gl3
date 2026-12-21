@@ -18,6 +18,8 @@ builder.Services.AddDbContext<RentalDbContext>(options =>
 builder.Services.Configure<MongoDbSettings>(builder.Configuration.GetSection("MongoDb"));
 builder.Services.AddSingleton<ReviewService>();
 
+builder.Services.AddScoped<RentalService>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
