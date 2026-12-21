@@ -17,9 +17,10 @@ builder.Services.AddDbContext<RentalDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection2")));
 
 builder.Services.Configure<MongoDbSettings>(builder.Configuration.GetSection("MongoDb"));
-builder.Services.AddSingleton<ReviewService>();
 
-builder.Services.AddScoped<RentalService>();
+builder.Services.AddScoped<IMovieRepository, MovieRepository>();
+builder.Services.AddSingleton<IReviewRepository, ReviewRepository>();
+
 
 builder.Services.AddRepository<Genre, ApplicationDbContext>();
 builder.Services.AddRepository<Customer, RentalDbContext>();
@@ -27,6 +28,10 @@ builder.Services.AddRepository<MembershipType, RentalDbContext>();
 builder.Services.AddRepository<Rental, RentalDbContext>();
 
 builder.Services.AddScoped(typeof(IUnitOfWork<>), typeof(UnitOfWork<>));
+
+builder.Services.AddScoped<IMovieService, MovieService>();
+builder.Services.AddScoped<IGenreService, GenreService>();
+builder.Services.AddScoped<ICustomerService, CustomerService>();
 
 var app = builder.Build();
 

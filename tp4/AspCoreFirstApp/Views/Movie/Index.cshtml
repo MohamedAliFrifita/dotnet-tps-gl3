@@ -26,8 +26,11 @@
       <td><a asp-action="Details" asp-route-id="@m.Id">@m.Name</a></td>
       <td>@m.Genre?.Name</td>
       <td>
-        <a asp-action="Edit" asp-route-id="@m.Id">Modifier</a> |
-        <a asp-action="Delete" asp-route-id="@m.Id">Supprimer</a>
+          @if (User.IsInRole("Admin"))
+          {
+              <a asp-action="Edit" asp-route-id="@m.Id">Modifier</a> <text>|</text>
+              <a asp-action="Delete" asp-route-id="@m.Id">Supprimer</a>
+          }
       </td>
     </tr>
   }

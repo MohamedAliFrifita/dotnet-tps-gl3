@@ -7,13 +7,6 @@
 @if (TempData["Success"] != null) { <div class="alert alert-success">@TempData["Success"]</div> }
 @if (TempData["Error"] != null)   { <div class="alert alert-danger">@TempData["Error"]</div> }
 
-@if (Model.Movie.IsAvailable)
-{
-  <form asp-action="Rent" asp-route-id="@Model.Movie.Id" method="post" class="mb-4">
-    <select name="customerId" class="form-select mb-2" asp-items="Model.Customers"></select>
-    <button class="btn btn-success">Louer</button>
-  </form>
-}
 
 <h4>Avis (@Model.Reviews.Count) — moyenne : @Model.AverageRating.ToString("0.0") / 5</h4>
 @foreach (var r in Model.Reviews)
