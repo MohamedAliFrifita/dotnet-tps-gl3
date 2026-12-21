@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using AspCoreFirstApp.Data;
+using AspCoreFirstApp.Models;
+using AspCoreFirstApp.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +14,9 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 
 builder.Services.AddDbContext<RentalDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection2")));
+
+builder.Services.Configure<MongoDbSettings>(builder.Configuration.GetSection("MongoDb"));
+builder.Services.AddSingleton<ReviewService>();
 
 var app = builder.Build();
 

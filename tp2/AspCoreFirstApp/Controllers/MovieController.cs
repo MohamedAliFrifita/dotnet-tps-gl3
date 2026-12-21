@@ -3,13 +3,20 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using AspCoreFirstApp.Data;
 using AspCoreFirstApp.Models;
+using AspCoreFirstApp.Services;
 
 namespace AspCoreFirstApp.Controllers;
 
 public class MovieController : Controller
 {
     private readonly ApplicationDbContext _db;
-    public MovieController(ApplicationDbContext db) => _db = db;
+    private readonly ReviewService _reviews;
+
+    public MovieController(ApplicationDbContext db, ReviewService reviews)
+    {
+        _db = db;
+        _reviews = reviews;
+    }
 
     // READ (version simple, remplacée en Q3)
     public async Task<IActionResult> Index(string? sortOrder, int page = 1, int pageSize = 5)
@@ -46,7 +53,9 @@ public class MovieController : Controller
     {
         var movie = await _db.Movies.AsNoTracking().Include(m => m.Genre)
                                     .FirstOrDefaultAsync(m => m.Id == id);
-        return movie == null ? NotFound() : View(movie);
+        if (movie == null) return NotFound();
+        ViewBag.Reviews = await _reviews.GetByMovieAsync(id);
+        return View(movie);
     }
 
     // CREATE
@@ -112,4 +121,22 @@ public class MovieController : Controller
 
     private void PopulateGenres(object? selected = null)
         => ViewBag.GenreId = new SelectList(_db.Genres.AsNoTracking(), "Id", "Name", selected);
+        
+    
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> AddReview(int movieId, int rating, string? comment, string? tags)
+    {
+        if (!await _db.Movies.AnyAsync(m => m.Id == movieId)) return NotFound();
+
+        await _reviews.CreateAsync(new Review
+        {
+            MovieId = movieId,
+            Rating = Math.Clamp(rating, 1, 5),
+            Comment = comment,
+            Tags = (tags ?? "")
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .ToList()
+        });
+        return RedirectToAction(nameof(Details), new { id = movieId });
+    }
 }
