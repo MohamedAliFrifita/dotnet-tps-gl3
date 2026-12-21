@@ -28,6 +28,10 @@
       <td>
         <a asp-action="Edit" asp-route-id="@m.Id">Modifier</a> |
         <a asp-action="Delete" asp-route-id="@m.Id">Supprimer</a>
+        @if (m.IsAvailable)
+        {
+            <text> | <a asp-controller="Rental" asp-action="Rent" asp-route-movieId="@m.Id">Louer</a></text>
+        }
       </td>
     </tr>
   }
