@@ -1,0 +1,16 @@
+@model Movie
+<h2>Ajouter un film</h2>
+<form asp-action="Create" method="post">
+  <div class="mb-3">
+    <label asp-for="Name" class="form-label"></label>
+    <input asp-for="Name" class="form-control" />
+    <span asp-validation-for="Name" class="text-danger"></span>
+  </div>
+  <div class="mb-3">
+    <label asp-for="GenreId" class="form-label">Genre</label>
+    <select asp-for="GenreId" class="form-select" asp-items="ViewBag.GenreId"></select>
+  </div>
+  <button class="btn btn-primary">Enregistrer</button>
+  <a asp-action="Index" class="btn btn-secondary">Retour</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
