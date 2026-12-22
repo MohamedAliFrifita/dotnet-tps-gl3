@@ -1,0 +1,5 @@
+@model AspCoreFirstApp.ViewModels.RentalDetailsVm
+<h2>Location #@Model.Id</h2>
+<p><strong>Film :</strong> @Model.MovieTitle</p>
+<p><strong>Date :</strong> @Model.RentedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
+<a asp-action="MesLocations">Retour</a>

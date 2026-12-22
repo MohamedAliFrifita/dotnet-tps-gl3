@@ -3,6 +3,19 @@
 <h2>@Model.Movie.Name</h2>
 <p><strong>Genre :</strong> @Model.Movie.Genre?.Name</p>
 <p><strong>Disponibilité :</strong> @(Model.Movie.IsAvailable ? "Disponible" : "Loué")</p>
+@if (Model.Movie.IsAvailable)
+{
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <form asp-controller="Rental" asp-action="Louer" asp-route-movieId="@Model.Movie.Id" method="post" class="mb-4">
+            <button class="btn btn-success">Louer</button>
+        </form>
+    }
+    else
+    {
+        <p><a asp-area="Identity" asp-page="/Account/Login">Connectez-vous</a> pour louer ce film.</p>
+    }
+}
 
 @if (TempData["Success"] != null) { <div class="alert alert-success">@TempData["Success"]</div> }
 @if (TempData["Error"] != null)   { <div class="alert alert-danger">@TempData["Error"]</div> }

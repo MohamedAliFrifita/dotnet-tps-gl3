@@ -10,5 +10,7 @@ public class Movie
     public Guid GenreId { get; set; }
     public Genre? Genre { get; set; }
     public bool IsAvailable { get; set; } = true;
-    [Timestamp] public byte[]? RowVersion { get; set; }
+    
+    [Timestamp] 
+    public byte[]? RowVersion { get; set; }
 }
