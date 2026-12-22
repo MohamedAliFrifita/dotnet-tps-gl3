@@ -34,6 +34,7 @@ builder.Services.AddScoped<IMovieService, MovieService>();
 builder.Services.AddScoped<IGenreService, GenreService>();
 builder.Services.AddScoped<ICustomerService, CustomerService>();
 builder.Services.AddScoped<IRentalService, RentalService>();
+builder.Services.AddScoped<ICustomerLinkService, CustomerLinkService>();
 
 builder.Services.AddDbContext<AppIdentityDbContext>(o =>
     o.UseSqlServer(builder.Configuration.GetConnectionString("IdentityConnection")));
@@ -54,6 +55,15 @@ builder.Services.AddRazorPages();
 
 var app = builder.Build();
 
+if (app.Environment.IsDevelopment())   // applique les migrations au démarrage
+{
+    using var scope = app.Services.CreateScope();
+    scope.ServiceProvider.GetRequiredService<AppIdentityDbContext>().Database.Migrate();
+    scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.Migrate();
+    scope.ServiceProvider.GetRequiredService<RentalDbContext>().Database.Migrate();
+}
+await IdentitySeeder.SeedAsync(app.Services);
+
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
@@ -64,9 +74,9 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
-app.UseAuthorization();
-app.UseAuthentication();
 
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapStaticAssets();
 
 app.MapControllerRoute(

@@ -20,6 +20,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Logging;
 using AspCoreFirstApp.Models;
+using AspCoreFirstApp.Services;
 
 namespace AspCoreFirstApp.Areas.Identity.Pages.Account
 {
@@ -31,13 +32,15 @@ namespace AspCoreFirstApp.Areas.Identity.Pages.Account
         private readonly IUserEmailStore<ApplicationUser> _emailStore;
         private readonly ILogger<RegisterModel> _logger;
         private readonly IEmailSender _emailSender;
+        private readonly ICustomerLinkService _customerLink;
 
         public RegisterModel(
             UserManager<ApplicationUser> userManager,
             IUserStore<ApplicationUser> userStore,
             SignInManager<ApplicationUser> signInManager,
             ILogger<RegisterModel> logger,
-            IEmailSender emailSender)
+            IEmailSender emailSender,
+            ICustomerLinkService customerLink)
         {
             _userManager = userManager;
             _userStore = userStore;
@@ -45,6 +48,7 @@ namespace AspCoreFirstApp.Areas.Identity.Pages.Account
             _signInManager = signInManager;
             _logger = logger;
             _emailSender = emailSender;
+            _customerLink = customerLink;
         }
 
         /// <summary>
@@ -129,6 +133,13 @@ namespace AspCoreFirstApp.Areas.Identity.Pages.Account
                 if (result.Succeeded)
                 {
                     _logger.LogInformation("User created a new account with password.");
+
+                    await _userManager.AddToRoleAsync(user, "Customer");   // le rôle est créé à l'étape 8
+                    try { await _customerLink.EnsureCustomerAsync(user); }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex, "Customer non créé à l'inscription : création reportée à la première location.");
+                    }
 
                     var userId = await _userManager.GetUserIdAsync(user);
                     var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
