@@ -1,6 +1,0 @@
-<h2>Louer le film #@ViewBag.MovieId</h2>
-<form asp-action="Rent" method="post">
-  <input type="hidden" name="movieId" value="@ViewBag.MovieId" />
-  <select name="customerId" class="form-select mb-3" asp-items="ViewBag.Customers"></select>
-  <button class="btn btn-primary">Louer</button>
-</form>
